@@ -23,10 +23,10 @@ const ConfigScreen = () => {
   
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES)
   const [specialEffects, setSpecialEffects] = useState({
-    doublePoints: { enabled: true, count: 2, name: '⚙️ Mechanische Verstärkung' },
-    risk: { enabled: true, count: 2, name: '🔥 Dampfkessel-Risiko' },
-    teamSwap: { enabled: true, count: 1, name: '🔄 Getriebe-Wechsel' },
-    reveal: { enabled: true, count: 2, name: '🔍 Analytische Durchleuchtung' }
+    doublePoints: { enabled: true, count: 2, name: '✌️ Punktedoppelung' },
+    risk: { enabled: true, count: 2, name: '🔥 Risiko' },
+    teamSwap: { enabled: true, count: 1, name: '🔄 Team-Wechsel' },
+    reveal: { enabled: true, count: 2, name: '🔍 Enthüllung' }
   })
   const [gameSettings, setGameSettings] = useState({
     timerDuration: 20,
