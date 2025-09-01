@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import { useGameStore } from '../../stores/gameStore'
 import { useNavigate } from 'react-router-dom'
 import SpinWheel from '../SpinWheel/SpinWheel'
@@ -34,6 +34,22 @@ const GameScreen = () => {
   }
 
   const isGameComplete = currentRound > gameConfig.gameSettings.totalRounds
+
+  // Keyboard event handler for spacebar to spin wheel
+  useEffect(() => {
+    // Only when no special effect is active, not spinning, and game not complete
+    if (currentSpecialEffect || isSpinning || isGameComplete) return
+    
+    const handleKeyPress = (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault() // Prevents page scrolling
+        spinWheelRef.current?.spin()
+      }
+    }
+    
+    window.addEventListener('keydown', handleKeyPress)
+    return () => window.removeEventListener('keydown', handleKeyPress)
+  }, [currentSpecialEffect, isSpinning, isGameComplete])
 
   return (
     <div className="w-full min-h-screen px-2 md:px-4">
@@ -114,7 +130,7 @@ const GameScreen = () => {
                 </h4>
                 <div className="space-y-1 text-xs">
                   <div className="flex justify-between items-center">
-                    <span className="text-victorian-brown/90">⚙️ Verstärkung</span>
+                    <span className="text-victorian-brown/90">✌️ Punktedoppelung</span>
                     <span className="font-bold text-victorian-brown">
                       {gameStats.specialEffectsTriggered.doublePoints || 0}
                     </span>
@@ -126,13 +142,13 @@ const GameScreen = () => {
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-victorian-brown/90">🔄 Getriebe</span>
+                    <span className="text-victorian-brown/90">🔄 Team-Wechsel</span>
                     <span className="font-bold text-victorian-brown">
                       {gameStats.specialEffectsTriggered.teamSwap || 0}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-victorian-brown/90">🔍 Analyse</span>
+                    <span className="text-victorian-brown/90">🔍 Enthüllung</span>
                     <span className="font-bold text-victorian-brown">
                       {gameStats.specialEffectsTriggered.reveal || 0}
                     </span>

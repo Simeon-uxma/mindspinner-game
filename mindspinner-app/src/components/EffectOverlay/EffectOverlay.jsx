@@ -4,9 +4,9 @@ import useSoundManager from '../../hooks/useSoundManager'
 
 const EFFECT_CONFIG = {
   doublePoints: {
-    icon: '⚙️',
-    title: 'Mechanische Verstärkung!',
-    description: 'Der Dampfkessel erhöht die Effizienz - doppelte Kraftübertragung aktiviert!',
+    icon: '✌️',
+    title: 'Punktedoppelung!',
+    description: 'Diese Frage zählt doppelte Punkte.',
     bgColor: 'from-brass to-brass-dark',
     textColor: 'text-victorian-brown',
     borderColor: 'border-brass',
@@ -14,8 +14,8 @@ const EFFECT_CONFIG = {
   },
   risk: {
     icon: '🔥',
-    title: 'Dampfkessel-Risiko!',
-    description: 'Gefährliche Drucksteigerung! Bei Fehlbedienung droht Systemausfall!',
+    title: 'Risiko!',
+    description: 'Bei falscher Antwort gibt es Punkteabzug!',
     bgColor: 'from-rust-orange to-red-900',
     textColor: 'text-victorian-brown',
     borderColor: 'border-rust-orange',
@@ -23,8 +23,8 @@ const EFFECT_CONFIG = {
   },
   teamSwap: {
     icon: '🔄',
-    title: 'Getriebe-Wechsel!',
-    description: 'Das mechanische Übertragungssystem wechselt zur nächsten Arbeitseinheit!',
+    title: 'Team-Wechsel!',
+    description: 'Die Frage muss an ein anderes Team weitergeben werden!',
     bgColor: 'from-patina to-patina-dark',
     textColor: 'text-victorian-brown',
     borderColor: 'border-patina',
@@ -32,8 +32,8 @@ const EFFECT_CONFIG = {
   },
   reveal: {
     icon: '🔍',
-    title: 'Analytische Durchleuchtung!',
-    description: 'Alle Arbeitsgruppen aktivieren gleichzeitig ihre Mechanismen und präsentieren die Resultate!',
+    title: 'Enthüllung!',
+    description: 'Alle Teams antworten gleichzeitig auf die Frage!',
     bgColor: 'from-copper to-copper-dark',
     textColor: 'text-victorian-brown',
     borderColor: 'border-copper',
@@ -77,6 +77,21 @@ const EffectOverlay = () => {
       setTimeout(() => setShouldRender(false), 500)
     }
   }, [currentSpecialEffect, playSound])
+
+  // Keyboard event handler for spacebar
+  useEffect(() => {
+    if (!shouldRender || !currentSpecialEffect) return
+    
+    const handleKeyPress = (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault() // Prevents page scrolling
+        handleClose()
+      }
+    }
+    
+    window.addEventListener('keydown', handleKeyPress)
+    return () => window.removeEventListener('keydown', handleKeyPress)
+  }, [shouldRender, currentSpecialEffect])
 
   if (!shouldRender || !currentSpecialEffect) {
     return null
