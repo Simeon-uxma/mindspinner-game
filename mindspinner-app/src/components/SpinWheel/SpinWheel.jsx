@@ -5,6 +5,63 @@ import { useGameStore } from '../../stores/gameStore'
 import useSoundManager from '../../hooks/useSoundManager'
 
 const SpinWheel = forwardRef(({ width = 700, height = 700 }, ref) => {
+  // Helper function to split text into multiple lines for better readability
+  const splitText = useCallback((text, maxCharsPerLine = 12) => {
+    // Handle very short text
+    if (text.length <= maxCharsPerLine) return [text]
+    
+    const words = text.split(/[\s-&]/).filter(word => word.length > 0)  // Split and remove empty strings
+    const lines = []
+    let currentLine = ''
+    
+    words.forEach(word => {
+      // Handle very long single words with simple hyphenation
+      while (word.length > maxCharsPerLine) {
+        const part = word.substring(0, maxCharsPerLine - 1) + '-'
+        if (currentLine) {
+          lines.push(currentLine)
+          currentLine = ''
+        }
+        lines.push(part)
+        word = word.substring(maxCharsPerLine - 1)
+      }
+      
+      // Normal processing for (remaining) word
+      const testLine = currentLine + (currentLine ? ' ' : '') + word
+      if (testLine.length <= maxCharsPerLine) {
+        currentLine = testLine
+      } else {
+        if (currentLine) lines.push(currentLine)
+        currentLine = word
+      }
+    })
+    
+    if (currentLine) lines.push(currentLine)
+    
+    // Limit to maximum 2 lines for better spacing
+    if (lines.length > 2) {
+      lines[1] = lines[1].substring(0, maxCharsPerLine - 3) + '...'
+      return lines.slice(0, 2)
+    }
+    
+    return lines
+  }, [])
+  
+  // Helper function to get adaptive settings based on category count
+  const getAdaptiveSettings = useCallback((categoryCount) => {
+    if (categoryCount <= 8) {
+      return { fontSize: 16, textRadius: 0.75, maxCharsPerLine: 18 }
+    } else if (categoryCount <= 12) {
+      return { fontSize: 14, textRadius: 0.78, maxCharsPerLine: 15 }
+    } else if (categoryCount <= 16) {
+      return { fontSize: 12, textRadius: 0.82, maxCharsPerLine: 12 }
+    } else if (categoryCount <= 20) {
+      return { fontSize: 11, textRadius: 0.85, maxCharsPerLine: 10 }
+    } else {
+      return { fontSize: 10, textRadius: 0.88, maxCharsPerLine: 8 }
+    }
+  }, [])
+
   // Refs
   const stageRef = useRef()
   const wheelRef = useRef()
@@ -345,17 +402,22 @@ const SpinWheel = forwardRef(({ width = 700, height = 700 }, ref) => {
                   )
                 })}
                 
-                {/* Victorian Category Text */}
+                {/* Victorian Category Text - Multi-line Support */}
                 {categories.map((category, index) => {
                   const startAngle = index * segmentAngle
-                  const textRadius = radius * 0.8  // Weiter nach außen verschoben von 0.65 auf 0.8
+                  const adaptiveSettings = getAdaptiveSettings(categories.length)
+                  const textRadius = radius * adaptiveSettings.textRadius
                   const angleRad = (startAngle + segmentAngle / 2) * Math.PI / 180
-                  const fontSize = Math.max(10, Math.min(14, radius / Math.max(6, categories.length * 0.6)))  // Noch kleinere Schrift
+                  const fontSize = adaptiveSettings.fontSize
+                  
+                  // Split text into lines and join with line breaks for single Text element
+                  const textLines = splitText(category.name || `Kategorie ${index + 1}`, adaptiveSettings.maxCharsPerLine)
+                  const displayText = textLines.join('\n')  // Einfach mit \n verbinden
                   
                   return (
                     <Text
                       key={`text-${category.id}`}
-                      text={category.name || `Kategorie ${index + 1}`}
+                      text={displayText}
                       fontSize={fontSize}
                       fontFamily="Playfair Display, serif"
                       fontStyle="bold"
@@ -365,14 +427,15 @@ const SpinWheel = forwardRef(({ width = 700, height = 700 }, ref) => {
                       x={Math.cos(angleRad) * textRadius}
                       y={Math.sin(angleRad) * textRadius}
                       rotation={startAngle + segmentAngle / 2 + 90}
-                      offsetX={75}
-                      offsetY={10}
+                      lineHeight={1.2}  // Konva handhabt den Zeilenabstand automatisch und konsistent
+                      width={100}  // Feste Breite für konsistentes Text-Wrapping
+                      offsetX={50}  // Halbe Breite für perfekte Zentrierung
+                      offsetY={fontSize}  // Einfache vertikale Zentrierung
                       shadowColor="rgba(61, 40, 23, 0.8)"
-                      shadowBlur={3}
+                      shadowBlur={2}
                       shadowOffset={{ x: 1, y: 1 }}
-                      strokeWidth={1}
+                      strokeWidth={0.8}
                       stroke="rgba(61, 40, 23, 0.6)"
-                      width={150}  // Mehr Platz für Text
                     />
                   )
                 })}
@@ -479,9 +542,9 @@ const SpinWheel = forwardRef(({ width = 700, height = 700 }, ref) => {
 
       {/* Victorian Result Display */}
       {currentCategory && !isSpinning && (
-        <div className="mt-8 text-center">
-          <div className="victorian-card p-8 max-w-lg mx-auto">
-            <h3 className="font-sherlock text-3xl font-bold text-victorian-brown mb-4">
+        <div className="mt-4 text-center">
+          <div className="victorian-card py-4 px-8 max-w-lg mx-auto">
+            <h3 className="font-sherlock text-2xl font-bold text-victorian-brown mb-2">
               Das Rad hat entschieden:
             </h3>
             
@@ -504,7 +567,7 @@ const SpinWheel = forwardRef(({ width = 700, height = 700 }, ref) => {
             </div>
             
             {currentCategory.isJoker && (
-              <div className="mt-4 p-3 bg-brass/20 rounded-lg border border-brass/40">
+              <div className="mt-2 p-3 bg-brass/20 rounded-lg border border-brass/40">
                 <p className="text-victorian-brown font-body text-sm italic">
                   🎭 Joker-Kategorie! Das Team darf die Herausforderung selbst bestimmen!
                 </p>
@@ -512,7 +575,7 @@ const SpinWheel = forwardRef(({ width = 700, height = 700 }, ref) => {
             )}
             
             {/* Victorian flourish */}
-            <div className="mt-4 flex justify-center">
+            <div className="mt-2 flex justify-center">
               <div className="flex items-center space-x-2 text-brass/70">
                 <span>⚜</span>
                 <span className="font-body italic text-sm">Mechanicum Decretum</span>
